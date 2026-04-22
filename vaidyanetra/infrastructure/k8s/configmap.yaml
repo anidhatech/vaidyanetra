@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vaidyanetra-config
+  namespace: vaidyanetra
+  labels:
+    app.kubernetes.io/name: vaidyanetra
+    app.kubernetes.io/part-of: vaidyanetra-platform
+data:
+  log-level: "INFO"
+  log-format: "json"
+  cors-origins: "https://vaidyanetra.gov.in"
+  minio-bucket: "vaidyanetra-documents"
+  minio-secure: "true"
+  jwt-algorithm: "HS256"
+  jwt-expiration-minutes: "60"
+  summariser-port: "8001"
+  validator-port: "8002"
+  anonymiser-port: "8003"
+  comparator-port: "8004"

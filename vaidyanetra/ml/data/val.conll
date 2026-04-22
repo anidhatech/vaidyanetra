@@ -1,0 +1,79 @@
+# VaidyaNetra NER validation data -- CoNLL BIO format
+
+Patient O
+Vikram B-PERSON_NAME
+Singh I-PERSON_NAME
+, O
+DOB O
+22/11/1975 B-DOB
+, O
+Aadhaar O
+4567 B-AADHAAR
+8901 I-AADHAAR
+2345 I-AADHAAR
+, O
+PAN O
+KLMNO7890P B-PAN
+. O
+
+Contact O
+: O
++91 B-PHONE
+65432 I-PHONE
+10987 I-PHONE
+, O
+Email O
+vikram.singh@company.in B-EMAIL
+. O
+
+Admitted O
+to O
+Fortis B-HOSPITAL_ID
+Hospital I-HOSPITAL_ID
+Noida I-HOSPITAL_ID
+( I-HOSPITAL_ID
+FHN-2024-3344 I-HOSPITAL_ID
+) I-HOSPITAL_ID
+. O
+
+Address O
+: O
+Block B-ADDRESS
+C I-ADDRESS
+, I-ADDRESS
+Sector I-ADDRESS
+62 I-ADDRESS
+, I-ADDRESS
+Noida I-ADDRESS
+201301 I-ADDRESS
+. O
+
+Diagnosis O
+: O
+Rheumatoid B-DIAGNOSIS
+Arthritis I-DIAGNOSIS
+. O
+
+Prescribed O
+Tab O
+Methotrexate B-MEDICATION
+15mg I-MEDICATION
+weekly I-MEDICATION
+. O
+
+Performed O
+Joint B-PROCEDURE
+Aspiration I-PROCEDURE
+on O
+right O
+knee O
+. O
+
+Dr B-PERSON_NAME
+. I-PERSON_NAME
+Kavitha I-PERSON_NAME
+Nair I-PERSON_NAME
+reviewed O
+the O
+reports O
+. O

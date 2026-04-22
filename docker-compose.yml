@@ -1,0 +1,244 @@
+###############################################################################
+# VaidyaNetra MVP — Single-VM Docker Compose
+# ──────────────────────────────────────────
+# CPU-only, zero-cost, demo-ready deployment.
+# Run:  docker compose up --build
+# UI:   http://localhost:3000
+# Docs: http://localhost:8001/docs  (summariser example)
+###############################################################################
+
+services:
+
+  # ── Infrastructure ─────────────────────────────────────────────────────
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: vn-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: vaidyanetra
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vaidyanetra"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [vn]
+
+  redis:
+    image: redis:7-alpine
+    container_name: vn-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [vn]
+
+  minio:
+    image: minio/minio:latest
+    container_name: vn-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [vn]
+
+  # ── One-off: create tables + seed users & sample docs (must run first) ─
+  seed-data:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: auth
+        SERVICE_PORT: "8006"
+    container_name: vn-seed-data
+    env_file: ./deploy/.env
+    command: >
+      sh -c "python -m scripts.init_db && python -m scripts.seed_data"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    networks: [vn]
+    restart: "no"
+
+  # ── Backend Microservices ──────────────────────────────────────────────
+  # All share the same base image built from the unified Dockerfile.
+  # The SERVICE_NAME and SERVICE_PORT build-args select the entry point.
+
+  anonymiser:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: anonymiser
+        SERVICE_PORT: "8003"
+    container_name: vn-anonymiser
+    ports:
+      - "8003:8003"
+    env_file: ./deploy/.env
+    environment:
+      VAIDYANETRA_SERVICE_NAME: anonymiser
+      VAIDYANETRA_SERVICE_PORT: "8003"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      minio:    { condition: service_healthy }
+      seed-data:
+        condition: service_completed_successfully
+    networks: [vn]
+
+  summariser:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: summariser
+        SERVICE_PORT: "8001"
+    container_name: vn-summariser
+    ports:
+      - "8001:8001"
+    env_file: ./deploy/.env
+    environment:
+      VAIDYANETRA_SERVICE_NAME: summariser
+      VAIDYANETRA_SERVICE_PORT: "8001"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      minio:    { condition: service_healthy }
+      seed-data:
+        condition: service_completed_successfully
+    networks: [vn]
+
+  validator:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: validator
+        SERVICE_PORT: "8002"
+    container_name: vn-validator
+    ports:
+      - "8002:8002"
+    env_file: ./deploy/.env
+    environment:
+      VAIDYANETRA_SERVICE_NAME: validator
+      VAIDYANETRA_SERVICE_PORT: "8002"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      minio:    { condition: service_healthy }
+      seed-data:
+        condition: service_completed_successfully
+    networks: [vn]
+
+  comparator:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: comparator
+        SERVICE_PORT: "8004"
+    container_name: vn-comparator
+    ports:
+      - "8004:8004"
+    env_file: ./deploy/.env
+    environment:
+      VAIDYANETRA_SERVICE_NAME: comparator
+      VAIDYANETRA_SERVICE_PORT: "8004"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      minio:    { condition: service_healthy }
+      seed-data:
+        condition: service_completed_successfully
+    networks: [vn]
+
+  report-generator:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: report_generator
+        SERVICE_PORT: "8005"
+    container_name: vn-report-generator
+    ports:
+      - "8005:8005"
+    env_file: ./deploy/.env
+    environment:
+      VAIDYANETRA_SERVICE_NAME: report_generator
+      VAIDYANETRA_SERVICE_PORT: "8005"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      minio:    { condition: service_healthy }
+      seed-data:
+        condition: service_completed_successfully
+    networks: [vn]
+
+  auth:
+    build:
+      context: ./vaidyanetra
+      dockerfile: ../deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: auth
+        SERVICE_PORT: "8006"
+    container_name: vn-auth
+    ports:
+      - "8006:8006"
+    env_file: ./deploy/.env
+    environment:
+      VAIDYANETRA_SERVICE_NAME: auth
+      VAIDYANETRA_SERVICE_PORT: "8006"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      seed-data:
+        condition: service_completed_successfully
+    networks: [vn]
+
+  # ── Frontend ───────────────────────────────────────────────────────────
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    container_name: vn-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - anonymiser
+      - summariser
+      - validator
+      - comparator
+      - report-generator
+      - auth
+    networks: [vn]
+
+volumes:
+  pgdata:
+  redis_data:
+  minio_data:
+
+networks:
+  vn:
+    driver: bridge

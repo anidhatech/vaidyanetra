@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-50: #f0f4f8;
+  --color-navy-100: #d9e2ec;
+  --color-navy-200: #bcccdc;
+  --color-navy-300: #9fb3c8;
+  --color-navy-400: #829ab1;
+  --color-navy-500: #627d98;
+  --color-navy-600: #486581;
+  --color-navy-700: #334e68;
+  --color-navy-800: #243b53;
+  --color-navy-900: #102a43;
+  --color-navy-950: #0a1929;
+
+  --color-gov-blue: #1a3a5c;
+  --color-gov-gold: #c5a54e;
+  --color-gov-red: #b91c1c;
+  --color-gov-green: #15803d;
+  --color-gov-amber: #d97706;
+
+  --color-surface: #f8f9fb;
+  --color-surface-raised: #ffffff;
+  --color-border-subtle: #e2e8f0;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-surface);
+  color: var(--color-navy-900);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-navy-200);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-navy-300);
+}
+
+/* Diff highlights */
+.diff-added {
+  background-color: #dcfce7;
+  border-left: 3px solid #16a34a;
+}
+.diff-removed {
+  background-color: #fee2e2;
+  border-left: 3px solid #dc2626;
+  text-decoration: line-through;
+}
+.diff-modified {
+  background-color: #fef3c7;
+  border-left: 3px solid #d97706;
+}
+
+/* PII highlight */
+.pii-highlight {
+  background-color: #fde68a;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+.pii-masked {
+  background-color: var(--color-navy-200);
+  border-radius: 2px;
+  padding: 0 4px;
+  letter-spacing: 2px;
+  font-family: monospace;
+}

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vaidyanetra
+  labels:
+    app.kubernetes.io/name: vaidyanetra
+    app.kubernetes.io/part-of: vaidyanetra-platform
+    environment: production

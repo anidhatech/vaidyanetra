@@ -1,0 +1,42 @@
+# VaidyaNetra Comparator Service -- pinned dependencies
+# Python 3.11+
+
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+starlette==0.41.3
+
+# Pydantic
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# Async database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+greenlet==3.1.1
+
+# Redis
+redis[hiredis]==5.2.1
+
+# Object storage
+minio==7.2.12
+
+# PDF processing
+PyPDF2==3.0.1
+
+# Structured logging
+structlog==24.4.0
+
+# HTTP client (for health checks, webhooks)
+httpx==0.28.1
+
+# Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# File upload support
+python-multipart==0.0.18
+
+# Type stubs (dev)
+# mypy==1.13.0
+# types-redis==4.6.0.20241004

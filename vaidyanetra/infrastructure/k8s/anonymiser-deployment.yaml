@@ -1,0 +1,122 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anonymiser
+  namespace: vaidyanetra
+  labels:
+    app: anonymiser
+    app.kubernetes.io/name: anonymiser
+    app.kubernetes.io/part-of: vaidyanetra-platform
+    app.kubernetes.io/component: service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: anonymiser
+  template:
+    metadata:
+      labels:
+        app: anonymiser
+        app.kubernetes.io/name: anonymiser
+    spec:
+      containers:
+        - name: anonymiser
+          image: vaidyanetra/anonymiser:latest
+          ports:
+            - containerPort: 8003
+              protocol: TCP
+          env:
+            - name: VAIDYANETRA_SERVICE_NAME
+              value: "anonymiser"
+            - name: VAIDYANETRA_SERVICE_PORT
+              value: "8003"
+            - name: VAIDYANETRA_ENV
+              value: "production"
+            - name: VAIDYANETRA_LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: vaidyanetra-config
+                  key: log-level
+            - name: VAIDYANETRA_LOG_FORMAT
+              valueFrom:
+                configMapKeyRef:
+                  name: vaidyanetra-config
+                  key: log-format
+            - name: VAIDYANETRA_CORS_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: vaidyanetra-config
+                  key: cors-origins
+            - name: VAIDYANETRA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: vaidyanetra-secrets
+                  key: database-url
+            - name: VAIDYANETRA_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: vaidyanetra-secrets
+                  key: redis-url
+            - name: VAIDYANETRA_MINIO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: vaidyanetra-secrets
+                  key: minio-url
+            - name: VAIDYANETRA_MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vaidyanetra-secrets
+                  key: minio-access-key
+            - name: VAIDYANETRA_MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vaidyanetra-secrets
+                  key: minio-secret-key
+            - name: VAIDYANETRA_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: vaidyanetra-secrets
+                  key: jwt-secret
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8003
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8003
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anonymiser
+  namespace: vaidyanetra
+  labels:
+    app: anonymiser
+    app.kubernetes.io/name: anonymiser
+    app.kubernetes.io/part-of: vaidyanetra-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: anonymiser
+  ports:
+    - name: http
+      port: 8003
+      targetPort: 8003
+      protocol: TCP

@@ -1,0 +1,118 @@
+###############################################################################
+# VaidyaNetra — Unified backend service Dockerfile (CPU-only MVP)
+# ────────────────────────────────────────────────────────────────
+# Build context: ./vaidyanetra
+# Build args:
+#   SERVICE_NAME  — e.g. anonymiser, summariser, validator, comparator,
+#                    report_generator
+#   SERVICE_PORT  — e.g. 8001, 8002, 8003, 8004, 8005
+#
+# Usage:
+#   docker build --build-arg SERVICE_NAME=anonymiser \
+#                --build-arg SERVICE_PORT=8003 \
+#                -f deploy/Dockerfile.service ./vaidyanetra
+###############################################################################
+
+ARG SERVICE_NAME=anonymiser
+ARG SERVICE_PORT=8003
+
+# ── Stage 1: Builder ────────────────────────────────────────────────────
+
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc libpq-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install core platform dependencies (shared across all services)
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --prefix=/install . 2>/dev/null || true
+
+# Install CPU-only PyTorch (no CUDA — saves ~2 GB)
+RUN pip install --no-cache-dir --prefix=/install \
+    torch --index-url https://download.pytorch.org/whl/cpu
+
+# Install ML/NLP dependencies used across services
+RUN pip install --no-cache-dir --prefix=/install \
+    transformers>=4.36.0 \
+    sentence-transformers>=2.2.0 \
+    datasets>=2.16.0 \
+    seqeval>=1.2.2 \
+    scikit-learn>=1.3.0 \
+    xgboost>=2.0.0 \
+    shap>=0.44.0 \
+    numpy>=1.24.0 \
+    fpdf2>=2.7.0 \
+    PyPDF2>=3.0.1 \
+    python-docx>=1.1.2 \
+    python-Levenshtein>=0.23.0
+
+# Install remaining core deps that pyproject.toml may have missed
+RUN pip install --no-cache-dir --prefix=/install \
+    fastapi>=0.110.0 \
+    "uvicorn[standard]>=0.27.0" \
+    "sqlalchemy[asyncio]>=2.0.25" \
+    asyncpg>=0.29.0 \
+    pydantic>=2.5.0 \
+    pydantic-settings>=2.1.0 \
+    "redis[hiredis]>=5.0.0" \
+    minio>=7.2.0 \
+    httpx>=0.26.0 \
+    "python-jose[cryptography]>=3.3.0" \
+    "passlib[bcrypt]>=1.7.4" \
+    python-multipart>=0.0.6 \
+    structlog>=24.1.0 \
+    tenacity>=8.2.0 \
+    orjson>=3.9.0 \
+    greenlet>=3.0.0
+
+# ── Stage 2: Runtime ───────────────────────────────────────────────────
+
+FROM python:3.11-slim AS runtime
+
+ARG SERVICE_NAME
+ARG SERVICE_PORT
+
+LABEL maintainer="Anidha Tech Solutions <team@anidha.com>"
+LABEL service="${SERVICE_NAME}"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libpq5 curl && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /install /usr/local
+
+# Non-root user
+RUN groupadd --gid 1000 vaidya && \
+    useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash vaidya
+
+WORKDIR /app
+
+# Copy the vaidyanetra package: root init + common + target service
+COPY __init__.py            ./vaidyanetra/__init__.py
+COPY common/                ./vaidyanetra/common/
+COPY services/__init__.py   ./vaidyanetra/services/__init__.py
+COPY services/${SERVICE_NAME}/ ./vaidyanetra/services/${SERVICE_NAME}/
+
+# DB / object-store maintenance scripts (init_db, seed_data, health_check)
+COPY scripts/ ./scripts/
+
+ENV PYTHONPATH=/app
+
+USER vaidya
+
+EXPOSE ${SERVICE_PORT}
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl --fail http://localhost:${SERVICE_PORT}/health || exit 1
+
+# Single worker for MVP to reduce memory
+CMD uvicorn \
+    "vaidyanetra.services.${SERVICE_NAME}.main:app" \
+    --host 0.0.0.0 \
+    --port ${SERVICE_PORT} \
+    --workers 1 \
+    --log-level info \
+    --access-log

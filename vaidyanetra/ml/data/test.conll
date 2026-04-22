@@ -1,0 +1,80 @@
+# VaidyaNetra NER test data -- CoNLL BIO format
+
+Smt O
+. O
+Lakshmi B-PERSON_NAME
+Devi I-PERSON_NAME
+, O
+age O
+58 O
+, O
+Aadhaar O
+7890 B-AADHAAR
+1234 I-AADHAAR
+5678 I-AADHAAR
+, O
+was O
+seen O
+at O
+Manipal B-HOSPITAL_ID
+Hospital I-HOSPITAL_ID
+Bangalore I-HOSPITAL_ID
+( I-HOSPITAL_ID
+MHB-9901 I-HOSPITAL_ID
+) I-HOSPITAL_ID
+. O
+
+DOB O
+: O
+05 B-DOB
+March I-DOB
+1968 I-DOB
+. O
+
+PAN O
+: O
+PQRST1234U B-PAN
+. O
+
+Phone O
+: O
+08012345678 B-PHONE
+. O
+
+Email O
+: O
+lakshmi.devi@rediffmail.com B-EMAIL
+. O
+
+Address O
+: O
+House B-ADDRESS
+No I-ADDRESS
+12 I-ADDRESS
+, I-ADDRESS
+JP I-ADDRESS
+Nagar I-ADDRESS
+, I-ADDRESS
+Bangalore I-ADDRESS
+560078 I-ADDRESS
+. O
+
+Diagnosis O
+: O
+Hypothyroidism B-DIAGNOSIS
+. O
+
+Treatment O
+: O
+Tab O
+Levothyroxine B-MEDICATION
+50mcg I-MEDICATION
+OD I-MEDICATION
+. O
+
+Referred O
+for O
+Thyroid B-PROCEDURE
+Function I-PROCEDURE
+Test I-PROCEDURE
+. O

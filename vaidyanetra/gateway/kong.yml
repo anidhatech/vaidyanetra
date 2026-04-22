@@ -1,0 +1,102 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: anonymiser-service
+    url: http://anonymiser:8003
+    routes:
+      - name: anonymiser-route
+        paths:
+          - /api/v1/anonymise
+        strip_path: false
+        methods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+  - name: summariser-service
+    url: http://summariser:8001
+    routes:
+      - name: summariser-route
+        paths:
+          - /api/v1/summarise
+        strip_path: false
+        methods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+  - name: validator-service
+    url: http://validator:8002
+    routes:
+      - name: validator-route
+        paths:
+          - /api/v1/validate
+        strip_path: false
+        methods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+  - name: comparator-service
+    url: http://comparator:8004
+    routes:
+      - name: comparator-route
+        paths:
+          - /api/v1/compare
+        strip_path: false
+        methods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+plugins:
+  - name: rate-limiting
+    config:
+      minute: 100
+      policy: local
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Authorization
+        - Content-Type
+        - Origin
+        - X-Requested-With
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+      preflight_continue: false
+
+  - name: jwt
+    config:
+      key_claim_name: iss
+      claims_to_verify:
+        - exp
+      run_on_preflight: false
+    enabled: false

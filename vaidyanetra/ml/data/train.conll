@@ -1,0 +1,344 @@
+# VaidyaNetra NER training data -- CoNLL BIO format
+# Columns: TOKEN LABEL
+# Sentence boundaries: blank lines
+
+Patient O
+Rajesh B-PERSON_NAME
+Kumar I-PERSON_NAME
+, O
+age O
+45 O
+years O
+, O
+male O
+, O
+Aadhaar O
+Number O
+2345 B-AADHAAR
+6789 I-AADHAAR
+0123 I-AADHAAR
+, O
+was O
+admitted O
+to O
+Apollo B-HOSPITAL_ID
+Hospital I-HOSPITAL_ID
+( I-HOSPITAL_ID
+MRN I-HOSPITAL_ID
+AH-2024-7891 I-HOSPITAL_ID
+) I-HOSPITAL_ID
+on O
+15/03/2025 B-DOB
+. O
+
+Diagnosis O
+: O
+Type-2 B-DIAGNOSIS
+Diabetes I-DIAGNOSIS
+Mellitus I-DIAGNOSIS
+with O
+peripheral O
+neuropathy O
+. O
+
+Treatment O
+: O
+Tab O
+Metformin B-MEDICATION
+500mg I-MEDICATION
+BD I-MEDICATION
+and O
+Tab O
+Pregabalin B-MEDICATION
+75mg I-MEDICATION
+HS I-MEDICATION
+prescribed O
+. O
+
+PAN O
+: O
+ABCPK1234F B-PAN
+. O
+
+Contact O
+: O
++91 B-PHONE
+98765 I-PHONE
+43210 I-PHONE
+, O
+Email O
+rajesh.kumar@hospital.com B-EMAIL
+. O
+
+Address O
+: O
+H B-ADDRESS
+No I-ADDRESS
+42 I-ADDRESS
+, I-ADDRESS
+Sector I-ADDRESS
+15 I-ADDRESS
+, I-ADDRESS
+Gurugram I-ADDRESS
+, I-ADDRESS
+Haryana I-ADDRESS
+122001 I-ADDRESS
+. O
+
+Mrs O
+. O
+Priya B-PERSON_NAME
+Sharma I-PERSON_NAME
+, O
+DOB O
+25 B-DOB
+January I-DOB
+1980 I-DOB
+, O
+Aadhaar O
+3456 B-AADHAAR
+7890 I-AADHAAR
+1234 I-AADHAAR
+, O
+presented O
+with O
+complaints O
+of O
+chest O
+pain O
+. O
+
+PAN O
+: O
+XYZPA5678Q B-PAN
+. O
+
+Phone O
+: O
+09876543210 B-PHONE
+. O
+
+Admitted O
+to O
+AIIMS B-HOSPITAL_ID
+Delhi I-HOSPITAL_ID
+( I-HOSPITAL_ID
+Reg I-HOSPITAL_ID
+No I-HOSPITAL_ID
+AD-12345 I-HOSPITAL_ID
+) I-HOSPITAL_ID
+. O
+
+Diagnosis O
+: O
+Acute B-DIAGNOSIS
+Myocardial I-DIAGNOSIS
+Infarction I-DIAGNOSIS
+. O
+
+Underwent O
+Coronary B-PROCEDURE
+Angioplasty I-PROCEDURE
+with I-PROCEDURE
+stent I-PROCEDURE
+placement I-PROCEDURE
+. O
+
+Prescribed O
+Tab O
+Aspirin B-MEDICATION
+75mg I-MEDICATION
+OD I-MEDICATION
+, O
+Tab O
+Clopidogrel B-MEDICATION
+75mg I-MEDICATION
+OD I-MEDICATION
+, O
+Tab O
+Atorvastatin B-MEDICATION
+40mg I-MEDICATION
+HS I-MEDICATION
+. O
+
+Address O
+: O
+Flat B-ADDRESS
+No I-ADDRESS
+301 I-ADDRESS
+, I-ADDRESS
+Green I-ADDRESS
+Park I-ADDRESS
+Apartments I-ADDRESS
+, I-ADDRESS
+New I-ADDRESS
+Delhi I-ADDRESS
+110016 I-ADDRESS
+. O
+
+Email O
+: O
+priya.s@mail.com B-EMAIL
+. O
+
+Dr B-PERSON_NAME
+. I-PERSON_NAME
+Anil I-PERSON_NAME
+Mehta I-PERSON_NAME
+examined O
+patient O
+Suresh B-PERSON_NAME
+Reddy I-PERSON_NAME
+, O
+age O
+62 O
+. O
+
+Contact O
+: O
+suresh.reddy@gmail.com B-EMAIL
+, O
+Mobile O
+: O
++91-87654-32109 B-PHONE
+. O
+
+Patient O
+ID O
+: O
+KIMS-HYD-2024-5567 B-HOSPITAL_ID
+. O
+
+Diagnosis O
+: O
+Chronic B-DIAGNOSIS
+Obstructive I-DIAGNOSIS
+Pulmonary I-DIAGNOSIS
+Disease I-DIAGNOSIS
+Stage O
+III O
+. O
+
+Procedure O
+: O
+Pulmonary B-PROCEDURE
+Function I-PROCEDURE
+Test I-PROCEDURE
+performed O
+. O
+
+Prescribed O
+Inhaler O
+Tiotropium B-MEDICATION
+18mcg I-MEDICATION
+OD I-MEDICATION
+. O
+
+Address O
+: O
+Plot B-ADDRESS
+No I-ADDRESS
+7 I-ADDRESS
+, I-ADDRESS
+Jubilee I-ADDRESS
+Hills I-ADDRESS
+, I-ADDRESS
+Hyderabad I-ADDRESS
+500033 I-ADDRESS
+. O
+
+PAN O
+: O
+DEFGH9012I B-PAN
+. O
+
+Aadhaar O
+: O
+567890123456 B-AADHAAR
+. O
+
+DOB O
+: O
+10/07/1962 B-DOB
+. O
+
+Patient O
+Meera B-PERSON_NAME
+Iyer I-PERSON_NAME
+, O
+female O
+, O
+age O
+34 O
+, O
+visited O
+CMC B-HOSPITAL_ID
+Vellore I-HOSPITAL_ID
+( I-HOSPITAL_ID
+OPD I-HOSPITAL_ID
+No I-HOSPITAL_ID
+CMC-V-8890 I-HOSPITAL_ID
+) I-HOSPITAL_ID
+. O
+
+Diagnosis O
+: O
+Gestational B-DIAGNOSIS
+Diabetes I-DIAGNOSIS
+. O
+
+Treatment O
+: O
+Insulin B-MEDICATION
+Glargine I-MEDICATION
+10 I-MEDICATION
+units I-MEDICATION
+SC I-MEDICATION
+HS I-MEDICATION
+. O
+
+Contact O
+: O
+meera.iyer@yahoo.in B-EMAIL
+, O
++91 B-PHONE
+76543 I-PHONE
+21098 I-PHONE
+. O
+
+Address O
+: O
+Door B-ADDRESS
+No I-ADDRESS
+5 I-ADDRESS
+, I-ADDRESS
+Anna I-ADDRESS
+Nagar I-ADDRESS
+, I-ADDRESS
+Chennai I-ADDRESS
+600040 I-ADDRESS
+. O
+
+Aadhaar O
+: O
+6789 B-AADHAAR
+0123 I-AADHAAR
+4567 I-AADHAAR
+. O
+
+PAN O
+: O
+GHIJL3456K B-PAN
+. O
+
+DOB O
+: O
+1992-03-18 B-DOB
+. O
+
+Referred O
+for O
+Glucose B-PROCEDURE
+Tolerance I-PROCEDURE
+Test I-PROCEDURE
+. O

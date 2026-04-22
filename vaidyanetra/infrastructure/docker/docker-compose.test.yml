@@ -1,0 +1,166 @@
+version: "3.9"
+
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: vaidyanetra-postgres-test
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: vaidyanetra_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vaidyanetra_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    networks:
+      - vaidyanetra-test-network
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: vaidyanetra-redis-test
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    networks:
+      - vaidyanetra-test-network
+
+  minio-test:
+    image: minio/minio:latest
+    container_name: vaidyanetra-minio-test
+    ports:
+      - "9002:9000"
+      - "9003:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    networks:
+      - vaidyanetra-test-network
+
+  anonymiser-test:
+    build:
+      context: ../../
+      dockerfile: services/anonymiser/Dockerfile
+    container_name: vaidyanetra-anonymiser-test
+    ports:
+      - "18003:8003"
+    environment:
+      VAIDYANETRA_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres-test:5432/vaidyanetra_test"
+      VAIDYANETRA_REDIS_URL: "redis://redis-test:6379/0"
+      VAIDYANETRA_MINIO_URL: "minio-test:9000"
+      VAIDYANETRA_MINIO_ACCESS_KEY: "minioadmin"
+      VAIDYANETRA_MINIO_SECRET_KEY: "minioadmin"
+      VAIDYANETRA_JWT_SECRET: "test-secret-key"
+      VAIDYANETRA_ENV: "test"
+      VAIDYANETRA_SERVICE_NAME: "anonymiser"
+      VAIDYANETRA_SERVICE_PORT: "8003"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      minio-test:
+        condition: service_healthy
+    networks:
+      - vaidyanetra-test-network
+
+  summariser-test:
+    build:
+      context: ../../
+      dockerfile: services/summariser/Dockerfile
+    container_name: vaidyanetra-summariser-test
+    ports:
+      - "18001:8001"
+    environment:
+      VAIDYANETRA_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres-test:5432/vaidyanetra_test"
+      VAIDYANETRA_REDIS_URL: "redis://redis-test:6379/0"
+      VAIDYANETRA_MINIO_URL: "minio-test:9000"
+      VAIDYANETRA_MINIO_ACCESS_KEY: "minioadmin"
+      VAIDYANETRA_MINIO_SECRET_KEY: "minioadmin"
+      VAIDYANETRA_JWT_SECRET: "test-secret-key"
+      VAIDYANETRA_ENV: "test"
+      VAIDYANETRA_SERVICE_NAME: "summariser"
+      VAIDYANETRA_SERVICE_PORT: "8001"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      minio-test:
+        condition: service_healthy
+    networks:
+      - vaidyanetra-test-network
+
+  validator-test:
+    build:
+      context: ../../
+      dockerfile: services/validator/Dockerfile
+    container_name: vaidyanetra-validator-test
+    ports:
+      - "18002:8002"
+    environment:
+      VAIDYANETRA_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres-test:5432/vaidyanetra_test"
+      VAIDYANETRA_REDIS_URL: "redis://redis-test:6379/0"
+      VAIDYANETRA_MINIO_URL: "minio-test:9000"
+      VAIDYANETRA_MINIO_ACCESS_KEY: "minioadmin"
+      VAIDYANETRA_MINIO_SECRET_KEY: "minioadmin"
+      VAIDYANETRA_JWT_SECRET: "test-secret-key"
+      VAIDYANETRA_ENV: "test"
+      VAIDYANETRA_SERVICE_NAME: "validator"
+      VAIDYANETRA_SERVICE_PORT: "8002"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      minio-test:
+        condition: service_healthy
+    networks:
+      - vaidyanetra-test-network
+
+  comparator-test:
+    build:
+      context: ../../
+      dockerfile: services/comparator/Dockerfile
+    container_name: vaidyanetra-comparator-test
+    ports:
+      - "18004:8004"
+    environment:
+      VAIDYANETRA_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres-test:5432/vaidyanetra_test"
+      VAIDYANETRA_REDIS_URL: "redis://redis-test:6379/0"
+      VAIDYANETRA_MINIO_URL: "minio-test:9000"
+      VAIDYANETRA_MINIO_ACCESS_KEY: "minioadmin"
+      VAIDYANETRA_MINIO_SECRET_KEY: "minioadmin"
+      VAIDYANETRA_JWT_SECRET: "test-secret-key"
+      VAIDYANETRA_ENV: "test"
+      VAIDYANETRA_SERVICE_NAME: "comparator"
+      VAIDYANETRA_SERVICE_PORT: "8004"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      minio-test:
+        condition: service_healthy
+    networks:
+      - vaidyanetra-test-network
+
+networks:
+  vaidyanetra-test-network:
+    driver: bridge

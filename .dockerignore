@@ -1,0 +1,13 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.git
+**/node_modules
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+**/.DS_Store
+**/.env.local
+vaidyanetra/infrastructure/k8s
+vaidyanetra/infrastructure/terraform

@@ -1,0 +1,50 @@
+# ============================================================
+# VaidyaNetra NER Experiment -- RoBERTa with 5-fold CV
+# ============================================================
+# Fine-tune roberta-base with stratified cross-validation
+# for robust performance estimation.
+# ============================================================
+
+experiment_name: "roberta-ner-5fold"
+seed: 42
+
+# ── Model ────────────────────────────────────────────────────
+model_name: "roberta-base"
+max_seq_length: 512
+doc_stride: 128
+
+# ── Data paths ───────────────────────────────────────────────
+train_file: "data/train.conll"
+val_file: "data/val.conll"
+test_file: "data/test.conll"
+output_dir: "outputs"
+cache_dir: null
+
+# ── Training ─────────────────────────────────────────────────
+num_train_epochs: 8
+per_device_train_batch_size: 16
+per_device_eval_batch_size: 32
+gradient_accumulation_steps: 2
+learning_rate: 3.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.1
+lr_scheduler_type: "linear"
+
+# ── Hardware ─────────────────────────────────────────────────
+fp16: false
+dataloader_num_workers: 4
+
+# ── Logging & checkpointing ─────────────────────────────────
+logging_steps: 50
+eval_steps: 200
+save_steps: 200
+save_total_limit: 2
+metric_for_best_model: "overall_f1"
+early_stopping_patience: 3
+
+# ── Label strategy ───────────────────────────────────────────
+label_all_tokens: false
+return_entity_level_metrics: true
+
+# ── Cross-validation ─────────────────────────────────────────
+cv_folds: 5
